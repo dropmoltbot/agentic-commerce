@@ -1,0 +1,157 @@
+{
+  "$schema": "https://lucid-agents.dev/schemas/payments-config.json",
+  "version": "1.0.0",
+  "protocol": "x402",
+  "storage": {
+    "type": "sqlite",
+    "connection": {
+      "path": "./data/payments.db"
+    },
+    "migrations": {
+      "autoRun": true,
+      "tableName": "migrations"
+    }
+  },
+  "networks": {
+    "base-sepolia": {
+      "name": "Base Sepolia",
+      "chainId": 84532,
+      "rpcUrl": "https://sepolia.base.org",
+      "nativeCurrency": {
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "tokens": {
+        "USDC": {
+          "address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "decimals": 6,
+          "symbol": "USDC",
+          "name": "USD Coin"
+        }
+      },
+      "confirmations": {
+        "required": 1,
+        "timeout": 300000
+      },
+      "facilitator": {
+        "address": "0x0"  
+      }
+    }
+  },
+  "policies": {
+    "receivable": {
+      "enabled": true,
+      "enforceLimits": true,
+      "autoRecord": true,
+      "validateTransaction": true,
+      "limits": {
+        "perPayment": {
+          "min": "100",
+          "max": "100000"
+        },
+        "perDay": {
+          "max": "10000000"
+        },
+        "perHour": {
+          "max": "1000000"
+        },
+        "perSender": {
+          "perDay": "100000",
+          "perHour": "10000"
+        }
+      },
+      "allowList": [],
+      "blockList": [],
+      "handlers": {
+        "onPaymentReceived": "./src/handlers/payment-received.ts",
+        "onPaymentFailed": "./src/handlers/payment-failed.ts"
+      }
+    },
+    "payable": {
+      "enabled": false,
+      "enforceLimits": false,
+      "requireApproval": false
+    }
+  },
+  "pricing": {
+    "default": {
+      "amount": "1000",
+      "token": "USDC",
+      "network": "base-sepolia"
+    },
+    "entrypoints": {
+      "chat": {
+        "amount": "1000",
+        "token": "USDC",
+        "network": "base-sepolia",
+        "description": "Per-message chat fee"
+      },
+      "assistant": {
+        "amount": "1500",
+        "token": "USDC",
+        "network": "base-sepolia",
+        "description": "Assistant request fee"
+      },
+      "code-assistant": {
+        "amount": "2000",
+        "token": "USDC",
+        "network": "base-sepolia",
+        "description": "Code assistance premium fee"
+      },
+      "marketplace-query": {
+        "amount": "500",
+        "token": "USDC",
+        "network": "base-sepolia",
+        "description": "Marketplace information query"
+      }
+    }
+  },
+  "analytics": {
+    "enabled": true,
+    "exportFormat": ["json", "csv"],
+    "retentionDays": 90,
+    "aggregation": {
+      "hourly": true,
+      "daily": true,
+      "monthly": true
+    },
+    "metrics": [
+      "totalReceived",
+      "totalSent",
+      "transactionCount",
+      "uniqueSenders",
+      "uniqueRecipients",
+      "averagePaymentAmount"
+    ]
+  },
+  "webhooks": {
+    "enabled": false,
+    "secret": null,
+    "events": [
+      "payment.received",
+      "payment.failed",
+      "payment.confirmed",
+      "policy.violation"
+    ]
+  },
+  "errors": {
+    "insufficientPayment": {
+      "code": "PAYMENT_INSUFFICIENT",
+      "message": "Payment amount is insufficient for this service",
+      "retryable": true,
+      "suggestedAmount": "1000"
+    },
+    "paymentExpired": {
+      "code": "PAYMENT_EXPIRED",
+      "message": "Payment authorization has expired",
+      "retryable": true
+    },
+    "policyViolation": {
+      "code": "POLICY_VIOLATION",
+      "message": "Payment violates configured policy limits",
+      "retryable": false,
+      "suggestedAction": "Contact merchant for policy adjustment"
+    }
+  }
+}
